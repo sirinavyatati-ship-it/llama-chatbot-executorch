@@ -21,7 +21,18 @@ Based on Arm's learning path: *Build a customer support chatbot on Android with 
 - Development PC: ASUS Vivobook, Windows 11 + Ubuntu (WSL2)
 - Phone: Xiaomi Redmi Note 11 (2201117TI), Snapdragon 680 (8 Arm cores, up to 2.4 GHz), 4 GB RAM, Android 13
 
-## How to run
+## Quick test (no export needed)
+Ready-made model files are in the **v1.0 release**:
+https://github.com/sirinavyatati-ship-it/llama-chatbot-executorch/releases/tag/v1.0
+1. Download `llama3_1B_et11.pte` and `tokenizer.model` from the release.
+2. Enable USB debugging on an Arm Android phone and connect it.
+3. `adb shell mkdir -p /data/local/tmp/llama`, then `adb push llama3_1B_et11.pte /data/local/tmp/llama/` and `adb push tokenizer.model /data/local/tmp/llama/`
+4. Open `LlamaDemo` in Android Studio, wait for Gradle sync, click **Run**.
+5. In the app: Load local model -> select both files, Backend XNNPACK, Model Type LLAMA_3 -> paste `system_prompt.txt` into System Prompt -> Load Model.
+
+Built with Llama. Llama 3.2 is licensed under the Llama 3.2 Community License, Copyright (c) Meta Platforms, Inc. All Rights Reserved (see `LICENSE.txt` and `USE_POLICY.md` in the release).
+
+## How to run (full pipeline, recreating the model)
 1. **Environment:** in Ubuntu (WSL2), run `bash setup_env.sh`.
    If the export is killed, copy `wslconfig_example.txt` to `C:\Users\<you>\.wslconfig` and run `wsl --shutdown`.
 2. **Model:** request access to `meta-llama/Llama-3.2-1B-Instruct` on Hugging Face, then
@@ -46,4 +57,4 @@ Based on Arm's learning path: *Build a customer support chatbot on Android with 
 | Network needed | None |
 
 ## Notes
-Model weights, the tokenizer and the `.pte` file are **not** included (Llama 3.2 licence terms and GitHub's 100 MB file limit).
+Model files are too large for the repository itself (GitHub's 100 MB file limit), so the exported `.pte` model, tokenizer and Llama licence files are attached to the v1.0 release instead. The original Llama checkpoint is not redistributed.
