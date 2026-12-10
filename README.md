@@ -1,44 +1,49 @@
 # On-Device Customer Support Chatbot (Llama 3.2 1B + ExecuTorch on Android)
 
-Final project (Assessment Component 011). A customer support chatbot that runs **fully offline** on an Arm-based Android phone, using Meta's **Llama 3.2 1B Instruct** exported with **ExecuTorch** and the **XNNPACK** backend.
+Final project for MOD009764 Professional Experience Computing Project 1 (Assessment Component 011).
+A customer support chatbot that runs **fully offline** on an Arm-based Android phone, using Meta's
+**Llama 3.2 1B Instruct** exported with **ExecuTorch 1.1.0** and the **XNNPACK** CPU backend.
 
 Based on Arm's learning path: *Build a customer support chatbot on Android with Llama and ExecuTorch*.
 
-## Hardware
-| | |
+## Repository contents
+| Path | Purpose |
 |---|---|
-| Development PC | ASUS Vivobook, Windows 11 + Ubuntu (WSL2) |
-| Phone | Xiaomi Redmi Note 11 (2201117TI), Snapdragon 680 (8x Arm cores, up to 2.4 GHz), 4 GB RAM, Android 13 / HyperOS 1.0.6.0 |
+| `LlamaDemo/` | Android chat app (Android Studio project). Adapted from the ExecuTorch Llama Demo in [meta-pytorch/executorch-examples](https://github.com/meta-pytorch/executorch-examples) (`llm/android/LlamaDemo`), used under its original licence. |
+| `setup_env.sh` | Creates the Python 3.12 environment with ExecuTorch 1.1.0 and PyTorch 2.10 (Ubuntu / WSL2) |
+| `export_model.sh` | Exports Llama 3.2 1B Instruct to `llama3_1B_et11.pte` (8da4w, XNNPACK) |
+| `push_to_phone.bat` | Copies the model and tokenizer to the phone with adb (Windows) |
+| `system_prompt.txt` | Customer-support system prompt used in the app |
+| `wslconfig_example.txt` | WSL2 memory settings needed for the export |
+| `LOGBOOK.md` | Weekly logbook |
 
-## Software versions
-- Python 3.12
-- **ExecuTorch 1.1.0** (must match the version used by the Android app)
-- **PyTorch 2.10.0 (CPU)**
-- Android Studio, Android SDK Platform-Tools (`adb`)
-- App: `executorch-examples/llm/android/LlamaDemo` (uses `org.pytorch:executorch-android:1.1.0`)
+## Hardware
+- Development PC: ASUS Vivobook, Windows 11 + Ubuntu (WSL2)
+- Phone: Xiaomi Redmi Note 11 (2201117TI), Snapdragon 680 (8 Arm cores, up to 2.4 GHz), 4 GB RAM, Android 13
 
-## Steps
-1. Create a Python environment and install ExecuTorch: see `setup_env.sh`
-2. Download Llama 3.2 1B Instruct from Hugging Face (licence approval required)
-3. Export the model to `.pte`: see `export_model.sh`
-4. Copy model and tokenizer to the phone: see `push_to_phone.bat`
-5. Open `LlamaDemo` in Android Studio, Build > Assemble Project, Run on phone
-6. In the app: Backend = XNNPACK, Model Type = LLAMA_3, set the system prompt in `system_prompt.txt`
+## How to run
+1. **Environment:** in Ubuntu (WSL2), run `bash setup_env.sh`.
+   If the export is killed, copy `wslconfig_example.txt` to `C:\Users\<you>\.wslconfig` and run `wsl --shutdown`.
+2. **Model:** request access to `meta-llama/Llama-3.2-1B-Instruct` on Hugging Face, then
+   `hf download meta-llama/Llama-3.2-1B-Instruct --include "original/*" --local-dir ~/llama-chatbot/Llama-3.2-1B-Instruct`
+3. **Export:** run `bash export_model.sh` (about 24 minutes) to create `llama3_1B_et11.pte`.
+4. **Phone:** enable USB debugging, connect the phone, then run `push_to_phone.bat` in Command Prompt.
+5. **App:** open the `LlamaDemo` folder in Android Studio, wait for Gradle sync, then click **Run**.
+6. **In the app:** Load local model -> Model `llama3_1B_et11.pte`, Tokenizer `tokenizer.model`,
+   Backend XNNPACK, Model Type LLAMA_3 -> paste `system_prompt.txt` into System Prompt -> Load Model.
+
+> The export (ExecuTorch 1.1.0) must match the app's runtime (`org.pytorch:executorch-android:1.1.0`).
+> A model exported with a different version fails with ExecuTorch Error 0x12.
 
 ## Results
 | Measure | Result |
 |---|---|
-| Original checkpoint (`consolidated.00.pth`) | 2.4 GB |
-| Exported model (`llama3_1B_et11.pte`) | 784 MB (4-bit weights, 8-bit dynamic activations) |
-| Model load time on phone | 0.79 to 1.03 s |
-| Generation speed | 8.4 to 10.8 tokens/s |
-| Memory used by app | about 2.5 to 2.6 GB |
-| Network needed | None (fully on-device) |
-
-## Problems solved
-- **Qualcomm SDK download failure** during build: disabled with `-DEXECUTORCH_BUILD_QNN=OFF`
-- **Export killed (out of memory)**: WSL2 memory raised to 6 GB with 32 GB swap (`.wslconfig`)
-- **Error 0x12 (Invalid argument) on phone**: model exported with a newer ExecuTorch than the app; re-exported with ExecuTorch 1.1.0 + PyTorch 2.10
+| Original checkpoint | 2.4 GB |
+| Exported model (`llama3_1B_et11.pte`) | 784 MB |
+| Model load time on phone | 0.79-1.03 s |
+| Generation speed | 8.4-10.8 tokens/s |
+| Memory used by app | about 2.5-2.6 GB of 4 GB |
+| Network needed | None |
 
 ## Notes
-Model weights and the `.pte` file are **not** included in this repository (licence terms and GitHub's 100 MB file limit).
+Model weights, the tokenizer and the `.pte` file are **not** included (Llama 3.2 licence terms and GitHub's 100 MB file limit).

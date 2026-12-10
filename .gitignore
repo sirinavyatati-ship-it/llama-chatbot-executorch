@@ -1,0 +1,17 @@
+# Android / Gradle build output
+**/build/
+**/.gradle/
+**/.idea/
+**/.cxx/
+*.iml
+local.properties
+captures/
+# Model files (too large for GitHub and not redistributable under the Llama licence)
+*.pte
+*.pth
+*.bin
+tokenizer.model
+# OS / Python
+.DS_Store
+__pycache__/
+venv*/
