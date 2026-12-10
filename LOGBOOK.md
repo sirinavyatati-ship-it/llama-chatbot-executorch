@@ -13,3 +13,4 @@ Student: Navya Tati (2463845) - MOD009764 Professional Experience Computing Proj
 | 6 Dec 2026 | 3. Build & deploy | Model failed to load (ExecuTorch Error 0x12); found version mismatch; re-exported with ExecuTorch 1.1.0 + PyTorch 2.10 | `llama3_1B_et11.pte` (784 MB) loads in under 1 s |
 | 9 Dec 2026 | 4. Configure & test | Set customer-support system prompt; tested 6 support queries; recorded speed, time and memory | Results tables and screenshots |
 | 9 Dec 2026 | Reporting | Published repository; wrote final report | This repository; final report |
+| 10 Dec 2026 | Reporting | Added Android Studio app, logbook and run instructions to GitHub; published model release v1.0 | Complete repository; release v1.0 |
